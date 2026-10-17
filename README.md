@@ -44,6 +44,7 @@ runbook-lint explain trigger.condition docs/runbooks
 ```
 
 Use `--max-warnings <count>` when you want CI to fail once warning-level findings exceed your current budget. This lets teams adopt the tool gradually: start with a permissive warning budget, then ratchet it down as runbooks improve.
+The option requires an explicit non-negative integer; omitting the value is a usage error with exit code `2`.
 
 ## Incomplete Runbook Example
 

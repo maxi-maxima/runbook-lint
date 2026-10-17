@@ -1,5 +1,9 @@
 # 更新日志
 
+## 未发布
+
+- 拒绝缺少值的 `--max-warnings`，不再静默关闭 warning 预算。
+
 ## 0.2.0 - 2026-07-01
 
 - 新增 `scan --max-warnings <count>`，支持 CI warning 预算。

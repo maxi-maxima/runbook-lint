@@ -1,8 +1,10 @@
 #!/usr/bin/env node
+import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createDemo } from "./demo.js";
 import { parseFormat, runExplain, runScan } from "./commands.js";
 
-async function main(argv: string[]): Promise<number> {
+export async function main(argv: string[]): Promise<number> {
   const parsed = parseArgs(argv);
   if (parsed.command === "help" || parsed.flags.has("help")) {
     process.stdout.write(helpText());
@@ -78,9 +80,12 @@ function stringFlag(flags: Map<string, string | boolean>, key: string): string |
 }
 
 function numberFlag(flags: Map<string, string | boolean>, key: string): number | undefined {
-  const value = stringFlag(flags, key);
+  const value = flags.get(key);
   if (value === undefined) {
     return undefined;
+  }
+  if (typeof value !== "string") {
+    throw new Error(`Missing value for --${key}`);
   }
   const parsed = Number(value);
   if (!Number.isInteger(parsed) || parsed < 0) {
@@ -99,6 +104,8 @@ Usage:
 `;
 }
 
-main(process.argv.slice(2)).then((code) => {
-  process.exitCode = code;
-});
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
+}

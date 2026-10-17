@@ -44,6 +44,7 @@ runbook-lint explain trigger.condition docs/runbooks
 ```
 
 如果想让 CI 在 warning 超过预算时失败，可以使用 `--max-warnings <count>`。团队可以先设置宽松预算，等 runbook 逐步补齐后再收紧。
+该选项必须显式提供非负整数；省略值会被视为用法错误，并以退出码 `2` 结束。
 
 ## 不完整 runbook 示例
 

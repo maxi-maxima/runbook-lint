@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Reject `--max-warnings` without a value instead of silently disabling the warning budget.
+
 ## 0.2.0 - 2026-07-01
 
 - Add `scan --max-warnings <count>` for CI warning budgets.
