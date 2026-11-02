@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Reject `--max-warnings` without a value instead of silently disabling the warning budget.
+- Keep fenced code blocks that continue to the end of a Markdown runbook.
 
 ## 0.2.0 - 2026-07-01
 

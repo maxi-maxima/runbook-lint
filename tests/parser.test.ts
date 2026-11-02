@@ -53,4 +53,16 @@ kubectl rollout restart deployment/api
     ]);
     expect(doc.inlineCommands).toEqual(["kubectl get pods -n prod", "curl https://api.example.com/health"]);
   });
+
+  test("keeps a fenced code block that reaches end of file", () => {
+    const doc = parseRunbook(
+      "api.md",
+      `# API outage
+
+\`\`\`bash
+kubectl get pods -n prod`
+    );
+
+    expect(doc.codeBlocks).toEqual(["kubectl get pods -n prod"]);
+  });
 });

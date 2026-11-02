@@ -45,6 +45,10 @@ export function parseRunbook(path: string, raw: string): RunbookDocument {
     }
   }
 
+  if (inCode) {
+    codeBlocks.push(code.join("\n").trim());
+  }
+
   return {
     path,
     title: headings[0] ?? "",

@@ -3,6 +3,7 @@
 ## 未发布
 
 - 拒绝缺少值的 `--max-warnings`，不再静默关闭 warning 预算。
+- 保留一直延续到 Markdown runbook 文件末尾的 fenced code block。
 
 ## 0.2.0 - 2026-07-01
 
