@@ -37,11 +37,16 @@ npm run build
 
 ```bash
 runbook-lint scan docs/runbooks
+runbook-lint scan --strict docs/runbooks
 runbook-lint scan docs/runbooks --format json --out reports/runbook-lint.json
 runbook-lint scan docs/runbooks --max-warnings 0
 runbook-lint demo --out reports/demo
 runbook-lint explain trigger.condition docs/runbooks
 ```
+
+在 CI 中使用 `--strict` 可以发现漏扫。这个选项可以放在路径前面或后面。如果找不到 `.md` 或 `.mdx` 文件，或有文件读取、解析失败，命令会以退出码 `2` 结束，并保留已有报告。默认模式下，空目录仍会生成文件数为零的报告。
+
+如果无法访问目标路径，`explain` 会显示扫描错误并返回 `2`。成功解释规则时，即使有匹配的问题也会返回 `0`。
 
 如果想让 CI 在 warning 超过预算时失败，可以使用 `--max-warnings <count>`。团队可以先设置宽松预算，等 runbook 逐步补齐后再收紧。
 该选项必须显式提供非负整数；省略值会被视为用法错误，并以退出码 `2` 结束。
@@ -94,7 +99,7 @@ Try fixing it. Restart things if needed.
 | --- | --- |
 | `0` | 没有 error 级别发现，并且 warning 数量没有超过预算。 |
 | `1` | 存在一个或多个 error 级别发现，或 warning 超过 `--max-warnings`。 |
-| `2` | 用法错误、路径不可读或输出格式不支持。 |
+| `2` | 用法错误、路径不可读、输出格式不支持，或严格模式下未找到 Markdown 文件、读取或解析文件失败。 |
 
 ## 开发
 

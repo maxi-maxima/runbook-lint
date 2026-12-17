@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Honor the target path after `--strict`. Strict scans with no Markdown files exit with code `2` and preserve existing reports.
+- Report discovery errors from `explain` so an inaccessible path cannot look like a clean result.
+- Update the development lockfile to Vite 7.3.8 and cross-spawn 7.1.2.
 - Reject `--max-warnings` without a value instead of silently disabling the warning budget.
 - Keep fenced code blocks that continue to the end of a Markdown runbook.
 

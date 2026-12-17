@@ -37,11 +37,16 @@ npm run build
 
 ```bash
 runbook-lint scan docs/runbooks
+runbook-lint scan --strict docs/runbooks
 runbook-lint scan docs/runbooks --format json --out reports/runbook-lint.json
 runbook-lint scan docs/runbooks --max-warnings 0
 runbook-lint demo --out reports/demo
 runbook-lint explain trigger.condition docs/runbooks
 ```
+
+Use `--strict` before or after the path to catch an empty or misconfigured CI scan. If no `.md` or `.mdx` files are found, or a file cannot be read or parsed, the command exits with code `2` and leaves any existing report untouched. Without `--strict`, an empty scan still produces a report with zero files.
+
+If `explain` cannot access the target path, it reports the scan error and exits with code `2`. A successful explanation exits with code `0` even when the rule has findings.
 
 Use `--max-warnings <count>` when you want CI to fail once warning-level findings exceed your current budget. This lets teams adopt the tool gradually: start with a permissive warning budget, then ratchet it down as runbooks improve.
 The option requires an explicit non-negative integer; omitting the value is a usage error with exit code `2`.
@@ -94,7 +99,7 @@ This is not executable under pressure. It lacks ownership, trigger condition, sc
 | --- | --- |
 | `0` | No error-severity findings and warning count is within budget. |
 | `1` | One or more error-severity findings, or warnings exceeded `--max-warnings`. |
-| `2` | Usage error, unreadable path, or unsupported output format. |
+| `2` | Usage error, unreadable path, unsupported output format, or a strict scan with no Markdown files or a read/parse failure. |
 
 ## Development
 

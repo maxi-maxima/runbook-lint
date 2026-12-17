@@ -20,7 +20,7 @@ export async function main(argv: string[]): Promise<number> {
         root: parsed.positionals[0] ?? ".",
         format: parseFormat(stringFlag(parsed.flags, "format")),
         out: stringFlag(parsed.flags, "out"),
-        strict: Boolean(parsed.flags.get("strict")),
+        strict: parsed.flags.has("strict"),
         maxWarnings: numberFlag(parsed.flags, "max-warnings")
       });
       process.stdout.write(result.stdout);
@@ -64,7 +64,7 @@ function parseArgs(argv: string[]): { command: string; positionals: string[]; fl
     }
     const key = arg.slice(2);
     const next = rest[index + 1];
-    if (next && !next.startsWith("--")) {
+    if (key !== "strict" && next && !next.startsWith("--")) {
       flags.set(key, next);
       index += 1;
     } else {
@@ -101,6 +101,8 @@ Usage:
   runbook-lint scan [path] [--format markdown|json|sarif] [--out file] [--strict] [--max-warnings count]
   runbook-lint demo --out reports/demo
   runbook-lint explain <rule-id> [path]
+
+  --strict  Exit 2 if no .md or .mdx files are found or a file cannot be read or parsed.
 `;
 }
 

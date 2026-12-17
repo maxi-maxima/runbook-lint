@@ -28,6 +28,9 @@ export async function runScan(options: {
   } catch (error) {
     return { exitCode: 2, stdout: "", stderr: `Unable to scan ${root}: ${messageOf(error)}` };
   }
+  if (options.strict && files.length === 0) {
+    return { exitCode: 2, stdout: "", stderr: `No Markdown files (.md or .mdx) found at ${root}` };
+  }
 
   const documents = [];
   for (const file of files) {
@@ -60,7 +63,10 @@ export async function runExplain(options: { ruleId: string; root: string }): Pro
     return { exitCode: 2, stdout: "", stderr: `Unknown rule: ${options.ruleId}` };
   }
   const result = await runScan({ root: options.root, format: "json", strict: false });
-  const matching = result.report?.findings.filter((finding) => finding.ruleId === rule.id) ?? [];
+  if (!result.report) {
+    return result;
+  }
+  const matching = result.report.findings.filter((finding) => finding.ruleId === rule.id);
   return {
     exitCode: 0,
     stdout: `${rule.id}: ${rule.title}\nSeverity: ${rule.severity}\n${rule.description}\nRemediation: ${rule.remediation}\nFindings: ${matching.length}\n`,

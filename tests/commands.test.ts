@@ -40,6 +40,23 @@ describe("runScan", () => {
     expect(result.stderr).toContain("Unable to scan");
   });
 
+  test("strict mode rejects an empty scan before overwriting the report", async () => {
+    const root = await workspace();
+    const out = join(root, "report.json");
+    await writeFile(out, "previous report");
+
+    const result = await runScan({ root, format: "json", out, strict: true });
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain("No Markdown files");
+    expect(result.stderr).toContain(root);
+    expect(result.stdout).toBe("");
+    expect(await readFile(out, "utf8")).toBe("previous report");
+    const normal = await runScan({ root, format: "json", strict: false });
+    expect(normal.exitCode).toBe(0);
+    expect(normal.report?.summary.files).toBe(0);
+  });
+
   test("fails when warnings exceed the configured budget", async () => {
     const root = await workspace();
     await writeFile(
@@ -84,6 +101,24 @@ AI agent guardrail: do not restart production automatically.
 });
 
 describe("runExplain", () => {
+  test("propagates scan errors instead of reporting zero findings", async () => {
+    const root = join(await workspace(), "missing");
+    const result = await runExplain({ ruleId: "trigger.condition", root });
+
+    expect(result.exitCode).toBe(2);
+    expect(result.stderr).toContain(root);
+    expect(result.stdout).toBe("");
+  });
+
+  test("still explains a rule when the scan finds errors", async () => {
+    const root = await workspace();
+    await writeFile(join(root, "bad.md"), "# Outage");
+    const result = await runExplain({ ruleId: "trigger.condition", root });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("Findings: 1");
+  });
+
   test("explains a known rule", async () => {
     const result = await runExplain({ ruleId: "trigger.condition", root: await workspace() });
 
